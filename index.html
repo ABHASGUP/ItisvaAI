@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Itisva AI — Intelligent School Automation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<!-- Calendly official widget -->
+<link href="https://assets.calendly.com/assets/external/widget.css" rel="stylesheet">
+<script src="https://assets.calendly.com/assets/external/widget.js" type="text/javascript" async></script>
+<style>
+:root{
+  --bg:#04060f;--bg2:#070c18;--surf:#0c1424;--surf2:#101d35;
+  --br:rgba(0,210,255,.1);--br2:rgba(0,210,255,.24);
+  --cyan:#00d2ff;--cglow:rgba(0,210,255,.35);
+  --gold:#f0c060;--grn:#4ade80;--red:#fb7185;--pur:#a78bfa;
+  --t1:#e8edf8;--t2:#8fa3c0;--t3:#3d5470;
+  --r:14px;--fd:'Syne',sans-serif;--fb:'DM Sans',sans-serif;
+  --expo:cubic-bezier(.16,1,.3,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:var(--fb);font-size:16px;line-height:1.7;overflow-x:hidden}
+
+/* CANVAS */
+#cvs{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.38}
+
+/* SCROLL ANIMS */
+.fu{opacity:0;transform:translateY(44px);transition:opacity .75s var(--expo),transform .75s var(--expo)}
+.fl{opacity:0;transform:translateX(-40px);transition:opacity .75s var(--expo),transform .75s var(--expo)}
+.fr{opacity:0;transform:translateX(40px);transition:opacity .75s var(--expo),transform .75s var(--expo)}
+.fsc{opacity:0;transform:scale(.92);transition:opacity .75s var(--expo),transform .75s var(--expo)}
+.vis{opacity:1!important;transform:none!important}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+.d4{transition-delay:.4s}.d5{transition-delay:.5s}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:15px 5%;background:rgba(4,6,15,.55);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-bottom:1px solid var(--br);transition:all .3s}
+nav.sc{background:rgba(4,6,15,.93);padding:10px 5%}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo svg{width:36px;height:36px;flex-shrink:0}
+.logo-txt{font-family:var(--fd);font-size:1.25rem;font-weight:800;letter-spacing:-.4px;color:var(--t1)}
+.logo-txt em{color:var(--cyan);font-style:normal}
+.nav-lnks{display:flex;gap:26px;list-style:none}
+.nav-lnks a{color:var(--t2);text-decoration:none;font-size:.875rem;font-weight:400;transition:color .2s;position:relative;padding-bottom:2px}
+.nav-lnks a::after{content:'';position:absolute;bottom:-1px;left:0;width:0;height:1px;background:var(--cyan);transition:width .3s}
+.nav-lnks a:hover{color:var(--cyan)}
+.nav-lnks a:hover::after{width:100%}
+.nav-r{display:flex;align-items:center;gap:10px}
+.btn{font-family:var(--fb);font-size:.875rem;font-weight:500;padding:9px 20px;border-radius:8px;cursor:pointer;transition:all .22s;text-decoration:none;display:inline-flex;align-items:center;gap:7px;border:none;white-space:nowrap}
+.btn-g{background:transparent;border:1px solid var(--br2);color:var(--t2)}
+.btn-g:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn-p{background:var(--cyan);color:#04060f;font-weight:700}
+.btn-p:hover{background:#20f0ff;box-shadow:0 0 28px var(--cglow);transform:translateY(-1px)}
+.btn-lg{font-size:1rem;padding:13px 28px;border-radius:10px}
+.ntog{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:3px}
+.ntog span{display:block;width:22px;height:2px;background:var(--t2);border-radius:2px;transition:all .3s}
+
+/* MOBILE NAV */
+.mob-nav{display:none;position:fixed;top:58px;left:0;right:0;z-index:199;flex-direction:column;background:rgba(4,6,15,.97);border-bottom:1px solid var(--br);transform:translateY(-110%);opacity:0;transition:transform .4s var(--expo),opacity .3s}
+.mob-nav.op{display:flex;transform:none;opacity:1}
+.mob-nav a{padding:14px 5%;color:var(--t2);text-decoration:none;font-size:.9rem;border-bottom:1px solid var(--br);transition:color .2s}
+.mob-nav a:hover{color:var(--cyan)}
+
+/* HERO */
+#hero{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:120px 5% 80px;text-align:center;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;animation:ofl 9s ease-in-out infinite}
+.o1{width:540px;height:540px;background:radial-gradient(circle,rgba(0,210,255,.11),transparent 70%);top:-150px;left:-120px;animation-delay:0s}
+.o2{width:440px;height:440px;background:radial-gradient(circle,rgba(80,160,255,.09),transparent 70%);bottom:-120px;right:-100px;animation-delay:3.5s}
+.o3{width:300px;height:300px;background:radial-gradient(circle,rgba(167,139,250,.07),transparent 70%);top:40%;right:8%;animation-delay:6s}
+@keyframes ofl{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(25px,-25px) scale(1.06)}}
+.hbadge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,210,255,.07);border:1px solid rgba(0,210,255,.26);border-radius:100px;padding:6px 16px;font-size:.77rem;color:var(--cyan);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:26px;animation:fd .7s var(--expo) both}
+.bdot{width:7px;height:7px;background:var(--cyan);border-radius:50%;animation:bp 2s infinite}
+@keyframes bp{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.6);opacity:.35}}
+@keyframes fd{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
+h1{font-family:var(--fd);font-size:clamp(2.5rem,5.2vw,4.7rem);font-weight:800;line-height:1.1;letter-spacing:-1.5px;margin-bottom:22px;animation:fu1 .85s .1s var(--expo) both}
+.gt{background:linear-gradient(110deg,var(--cyan),#4da6ff 55%,var(--pur));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hsub{font-size:1.08rem;color:var(--t2);max-width:580px;margin:0 auto 34px;font-weight:300;line-height:1.9;animation:fu1 .85s .2s var(--expo) both}
+.hbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;animation:fu1 .85s .3s var(--expo) both}
+@keyframes fu1{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
+
+/* HERO CHAT */
+.hchat{margin-top:56px;max-width:640px;margin-left:auto;margin-right:auto;background:var(--surf);border:1px solid var(--br2);border-radius:18px;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.5),0 0 60px rgba(0,210,255,.06);animation:fu1 1s .45s var(--expo) both}
+.hct{background:var(--surf2);padding:12px 18px;border-bottom:1px solid var(--br);display:flex;align-items:center;gap:10px}
+.hcd{display:flex;gap:5px}
+.hcd s{display:block;width:10px;height:10px;border-radius:50%;text-decoration:none}
+.hct-lbl{font-size:.77rem;color:var(--t3);font-weight:500;margin-left:6px}
+.hcb{padding:20px;display:flex;flex-direction:column;gap:13px}
+.hm{display:flex;gap:10px;align-items:flex-start;opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s}
+.hm.sh{opacity:1;transform:none}
+.hav{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.65rem;font-weight:800;flex-shrink:0}
+.hm.ai .hav{background:linear-gradient(135deg,var(--cyan),#0060ff);color:#fff}
+.hm.us .hav{background:var(--surf2);border:1px solid var(--br);font-size:.9rem}
+.hbb{background:var(--surf2);border:1px solid var(--br);border-radius:10px;padding:10px 14px;font-size:.83rem;line-height:1.65;max-width:calc(100% - 40px)}
+.hm.ai .hbb{border-color:rgba(0,210,255,.16)}
+.typ{display:flex;gap:4px;align-items:center;padding:2px 0}
+.typ s{display:block;text-decoration:none;width:6px;height:6px;background:var(--cyan);border-radius:50%;animation:ty 1.2s infinite}
+.typ s:nth-child(2){animation-delay:.2s}.typ s:nth-child(3){animation-delay:.4s}
+@keyframes ty{0%,80%,100%{transform:scale(1);opacity:.4}40%{transform:scale(1.4);opacity:1}}
+
+/* STATS */
+#stats{position:relative;z-index:1;padding:34px 5%;border-top:1px solid var(--br);border-bottom:1px solid var(--br);background:rgba(7,12,24,.75)}
+.srow{max-width:960px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:center}
+.stat{flex:1;min-width:160px;text-align:center;padding:18px 26px;border-right:1px solid var(--br)}
+.stat:last-child{border-right:none}
+.sn{font-family:var(--fd);font-size:2.3rem;font-weight:800;color:var(--cyan);line-height:1}
+.sl{font-size:.8rem;color:var(--t3);margin-top:5px}
+
+/* WRAP */
+.wrap{max-width:1080px;margin:0 auto;padding:88px 5%}
+.stag{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--cyan);margin-bottom:12px}
+h2{font-family:var(--fd);font-size:clamp(1.9rem,3.4vw,2.85rem);font-weight:800;letter-spacing:-.7px;line-height:1.15;margin-bottom:16px}
+.sub{font-size:.98rem;color:var(--t2);font-weight:300;line-height:1.85;max-width:540px}
+
+/* SOLUTIONS */
+#solutions{background:var(--bg2);position:relative;z-index:1}
+.shd{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:46px;flex-wrap:wrap}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.sc2{background:var(--surf);border:1px solid var(--br);border-radius:var(--r);padding:28px;position:relative;overflow:hidden;transition:transform .35s var(--expo),border-color .3s,box-shadow .3s;cursor:default}
+.sc2::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:0;transition:opacity .3s}
+.sc2:hover{transform:translateY(-7px);border-color:var(--br2);box-shadow:0 28px 56px rgba(0,0,0,.32),0 0 40px rgba(0,210,255,.06)}
+.sc2:hover::after{opacity:1}
+.sico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;margin-bottom:16px;font-size:1.25rem}
+.sc2 h3{font-family:var(--fd);font-size:.98rem;font-weight:700;margin-bottom:8px;letter-spacing:-.2px}
+.sc2 p{font-size:.83rem;color:var(--t2);line-height:1.78;font-weight:300}
+.tg{display:inline-block;margin-top:15px;padding:3px 11px;border-radius:100px;font-size:.69rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+
+/* HOW */
+#how{background:var(--bg);position:relative;z-index:1}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:58px;position:relative}
+.steps::before{content:'';position:absolute;top:37px;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,var(--br) 30%,var(--br) 70%,transparent)}
+.stp{text-align:center;padding:0 18px 30px;position:relative}
+.stic{width:74px;height:74px;border-radius:50%;background:var(--surf);border:1px solid var(--br);display:grid;place-items:center;margin:0 auto 18px;font-size:1.25rem;position:relative;transition:border-color .3s,box-shadow .3s,background .3s}
+.stp:hover .stic{border-color:var(--cyan);box-shadow:0 0 32px rgba(0,210,255,.22);background:var(--surf2)}
+.snum{position:absolute;top:-4px;right:-4px;width:19px;height:19px;background:var(--cyan);color:#04060f;border-radius:50%;font-size:.58rem;font-weight:900;display:grid;place-items:center}
+.stp h3{font-family:var(--fd);font-size:.93rem;font-weight:700;margin-bottom:8px}
+.stp p{font-size:.81rem;color:var(--t2);line-height:1.78;font-weight:300}
+
+/* AI DEMO */
+#ai-demo{background:var(--bg2);position:relative;z-index:1}
+.dlayout{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center}
+.flist{display:flex;flex-direction:column;gap:13px;margin-top:26px}
+.feat{display:flex;gap:13px;align-items:flex-start;padding:15px;background:var(--surf);border:1px solid var(--br);border-radius:12px;transition:all .25s;cursor:default}
+.feat:hover{border-color:var(--br2);background:var(--surf2);transform:translateX(5px)}
+.fic{width:35px;height:35px;border-radius:9px;display:grid;place-items:center;font-size:.9rem;flex-shrink:0}
+.feat h4{font-family:var(--fd);font-size:.85rem;font-weight:700;margin-bottom:3px}
+.feat p{font-size:.79rem;color:var(--t2);font-weight:300;line-height:1.65}
+.apanel{background:var(--surf);border:1px solid var(--br2);border-radius:20px;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.45)}
+.aph{background:var(--surf2);padding:14px 18px;border-bottom:1px solid var(--br);display:flex;align-items:center;gap:10px}
+.aav{width:31px;height:31px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),#0060ff);display:grid;place-items:center;font-size:.63rem;font-weight:800;color:#fff;flex-shrink:0}
+.apn{font-size:.875rem;font-weight:600}
+.apst{font-size:.72rem;color:var(--grn);margin-left:auto}
+.apb{padding:16px;display:flex;flex-direction:column;gap:10px;min-height:260px;max-height:320px;overflow-y:auto}
+.apb::-webkit-scrollbar{width:3px}
+.apb::-webkit-scrollbar-thumb{background:var(--surf2);border-radius:2px}
+.lm2{display:flex;gap:9px;align-items:flex-start}
+.lm2 .bb{padding:9px 13px;border-radius:9px;font-size:.79rem;line-height:1.65;max-width:86%}
+.lm2.aim .bb{background:rgba(0,210,255,.06);border:1px solid rgba(0,210,255,.15);color:var(--t1)}
+.lm2.usm{justify-content:flex-end}
+.lm2.usm .bb{background:var(--surf2);border:1px solid var(--br);color:var(--t2)}
+.apin{border-top:1px solid var(--br);padding:12px 15px;display:flex;gap:8px;align-items:center}
+.apin input{flex:1;background:var(--surf2);border:1px solid var(--br);border-radius:8px;padding:9px 13px;color:var(--t1);font-family:var(--fb);font-size:.8rem;outline:none;transition:border-color .2s}
+.apin input::placeholder{color:var(--t3)}
+.apin input:focus{border-color:var(--cyan)}
+.sbtn{width:33px;height:33px;background:var(--cyan);border:none;border-radius:7px;cursor:pointer;display:grid;place-items:center;flex-shrink:0;transition:all .2s}
+.sbtn:hover{background:#1af0ff;box-shadow:0 0 16px var(--cglow)}
+.sbtn svg{width:14px;height:14px;fill:#04060f}
+
+/* TESTIMONIALS */
+#trust{background:var(--bg);position:relative;z-index:1}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:46px}
+.tc{background:var(--surf);border:1px solid var(--br);border-radius:var(--r);padding:24px;transition:all .3s}
+.tc:hover{border-color:var(--br2);transform:translateY(-5px);box-shadow:0 22px 44px rgba(0,0,0,.3)}
+.stars{color:var(--gold);font-size:.82rem;margin-bottom:12px}
+.tq{font-size:.86rem;color:var(--t2);line-height:1.85;font-weight:300;margin-bottom:18px}
+.tau{display:flex;align-items:center;gap:10px}
+.tav{width:37px;height:37px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85rem;color:#fff;flex-shrink:0}
+.tn{font-size:.84rem;font-weight:600}
+.tr{font-size:.74rem;color:var(--t3)}
+
+/* CONTACT */
+#contact{background:var(--bg2);position:relative;z-index:1}
+.clayout{display:grid;grid-template-columns:1fr 1.55fr;gap:32px;align-items:start}
+.ccard{background:var(--surf);border:1px solid var(--br);border-radius:var(--r);padding:24px;transition:border-color .3s;margin-bottom:16px}
+.ccard:hover{border-color:var(--br2)}
+.ccard h3{font-family:var(--fd);font-size:.98rem;font-weight:700;margin-bottom:14px}
+.citem{display:flex;gap:9px;align-items:flex-start;font-size:.84rem;color:var(--t2);font-weight:300;line-height:1.75;margin-bottom:9px}
+.cdot{color:var(--cyan);font-size:.68rem;margin-top:5px;flex-shrink:0}
+.clink{display:flex;gap:11px;align-items:center;text-decoration:none;padding:10px 13px;background:var(--surf2);border:1px solid var(--br);border-radius:9px;transition:all .22s;margin-top:9px}
+.clink:hover{border-color:var(--br2);transform:translateX(3px)}
+.clico{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:.88rem;flex-shrink:0}
+.clbl{font-size:.71rem;color:var(--t3);margin-bottom:1px}
+.cval{font-size:.83rem;font-weight:500}
+.tnote{padding:14px 16px;background:rgba(0,210,255,.04);border:1px solid rgba(0,210,255,.13);border-radius:10px;display:flex;gap:10px;align-items:center;font-size:.79rem;color:var(--t2);font-weight:300;line-height:1.65}
+
+/* Calendly wrap */
+.calwrap{background:var(--surf);border:1px solid var(--br2);border-radius:20px;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.4)}
+.calhead{background:var(--surf2);padding:14px 18px;border-bottom:1px solid var(--br);display:flex;align-items:center;gap:11px}
+.caltitle{font-size:.875rem;font-weight:600;color:var(--t1)}
+.calsub{font-size:.72rem;color:var(--t3);margin-top:1px}
+.calbadge{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:.71rem;color:var(--grn);font-weight:600;white-space:nowrap}
+.calbadge span{width:6px;height:6px;background:var(--grn);border-radius:50%;animation:bp 2s infinite;display:inline-block}
+/* make Calendly iframe fit dark theme */
+.calendly-inline-widget{min-width:100%!important;height:660px;background:transparent!important}
+
+/* CTA */
+#cta{position:relative;z-index:1;background:var(--bg);text-align:center;padding:76px 5%;border-top:1px solid var(--br);overflow:hidden}
+#cta::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:400px;background:radial-gradient(ellipse,rgba(0,210,255,.07),transparent 70%);pointer-events:none}
+
+/* FOOTER */
+footer{background:var(--bg);border-top:1px solid var(--br);padding:54px 5% 26px;position:relative;z-index:1}
+.ftg{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:42px;max-width:1080px;margin:0 auto 40px}
+.ftb p{font-size:.83rem;color:var(--t3);font-weight:300;line-height:1.85;margin-top:12px;max-width:265px}
+.ftc h4{font-family:var(--fd);font-size:.84rem;font-weight:700;margin-bottom:13px}
+.ftc ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+.ftc a{font-size:.82rem;color:var(--t3);text-decoration:none;transition:color .2s}
+.ftc a:hover{color:var(--cyan)}
+.ftbt{max-width:1080px;margin:0 auto;border-top:1px solid var(--br);padding-top:22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.ftcp{font-size:.77rem;color:var(--t3)}
+.ftsoc{display:flex;gap:9px}
+.soc{width:31px;height:31px;background:var(--surf);border:1px solid var(--br);border-radius:7px;display:grid;place-items:center;text-decoration:none;color:var(--t3);font-size:.76rem;transition:all .2s}
+.soc:hover{border-color:var(--cyan);color:var(--cyan)}
+
+/* CHAT WIDGET */
+#cw{position:fixed;bottom:26px;right:26px;z-index:9999;font-family:var(--fb)}
+.cbub{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),#0055ff);border:none;cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 28px rgba(0,210,255,.45);transition:transform .3s var(--expo),box-shadow .3s;position:relative}
+.cbub:hover{transform:scale(1.1);box-shadow:0 12px 40px rgba(0,210,255,.6)}
+.cbub svg{width:23px;height:23px;transition:all .25s}
+.chat-ico,.close-ico{position:absolute}
+.cbub.op .chat-ico{opacity:0;transform:scale(.7)}
+.cbub.op .close-ico{opacity:1;transform:scale(1)}
+.close-ico{opacity:0;transform:scale(.7)}
+.ndot{position:absolute;top:1px;right:1px;width:11px;height:11px;background:#fb7185;border-radius:50%;border:2px solid var(--bg);animation:bp 2s infinite}
+.cpanel{position:absolute;bottom:68px;right:0;width:340px;background:var(--surf);border:1px solid var(--br2);border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55);transform:scale(.84) translateY(22px);transform-origin:bottom right;opacity:0;pointer-events:none;transition:transform .38s var(--expo),opacity .3s}
+.cpanel.op{transform:scale(1) translateY(0);opacity:1;pointer-events:all}
+.cph{background:linear-gradient(135deg,rgba(0,210,255,.11),rgba(0,96,255,.07));border-bottom:1px solid var(--br);padding:13px 15px;display:flex;align-items:center;gap:9px}
+.cph-i{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),#0055ff);display:grid;place-items:center;font-size:.62rem;font-weight:800;color:#fff;flex-shrink:0}
+.cph-n{font-size:.875rem;font-weight:700;color:var(--t1)}
+.cph-s{font-size:.7rem;color:var(--grn)}
+.cmsgs{padding:12px;display:flex;flex-direction:column;gap:9px;height:260px;overflow-y:auto}
+.cmsgs::-webkit-scrollbar{width:3px}
+.cmsgs::-webkit-scrollbar-thumb{background:var(--surf2)}
+.cm{display:flex;gap:7px;align-items:flex-start}
+.cm .bb{padding:8px 11px;border-radius:9px;font-size:.79rem;line-height:1.6;max-width:86%}
+.cm.ai .bb{background:rgba(0,210,255,.07);border:1px solid rgba(0,210,255,.15);color:var(--t1)}
+.cm.usr{justify-content:flex-end}
+.cm.usr .bb{background:var(--surf2);border:1px solid var(--br);color:var(--t2)}
+.cft{border-top:1px solid var(--br);padding:9px 11px;display:flex;gap:7px;align-items:center}
+.cft input{flex:1;background:var(--surf2);border:1px solid var(--br);border-radius:7px;padding:8px 11px;color:var(--t1);font-family:var(--fb);font-size:.79rem;outline:none;transition:border-color .2s}
+.cft input::placeholder{color:var(--t3)}
+.cft input:focus{border-color:var(--cyan)}
+.cfsb{width:31px;height:31px;background:var(--cyan);border:none;border-radius:7px;cursor:pointer;display:grid;place-items:center;flex-shrink:0;transition:all .2s}
+.cfsb:hover{background:#1af0ff;box-shadow:0 0 14px var(--cglow)}
+.cfsb svg{width:13px;height:13px;fill:#04060f}
+.cpow{text-align:center;padding:5px 0 9px;font-size:.67rem;color:var(--t3)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--surf2);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:var(--cyan)}
+
+/* RESPONSIVE */
+@media(max-width:960px){
+  .sgrid{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr 1fr}.steps::before{display:none}
+  .dlayout{grid-template-columns:1fr}
+  .tgrid{grid-template-columns:1fr 1fr}
+  .clayout{grid-template-columns:1fr}
+  .ftg{grid-template-columns:1fr 1fr}
+  .nav-lnks{display:none}
+  .ntog{display:flex}
+}
+@media(max-width:600px){
+  .sgrid{grid-template-columns:1fr}
+  .tgrid{grid-template-columns:1fr}
+  .srow .stat{border-right:none;border-bottom:1px solid var(--br);min-width:130px}
+  .ftg{grid-template-columns:1fr}
+  .cpanel{width:calc(100vw - 28px);right:-4px}
+  h1{letter-spacing:-1px}
+}
+</style>
+</head>
+<body>
+
+<!-- ── CANVAS ── -->
+<canvas id="cvs"></canvas>
+
+<!-- ══════════════════════════════
+  INLINE SVG LOGO SYMBOL
+══════════════════════════════ -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <defs>
+    <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00d2ff"/>
+      <stop offset="100%" stop-color="#4da6ff"/>
+    </linearGradient>
+  </defs>
+  <symbol id="logo-sym" viewBox="0 0 40 40">
+    <polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="none" stroke="url(#lg)" stroke-width="1.8"/>
+    <circle cx="20" cy="20" r="4.5" fill="url(#lg)"/>
+    <line x1="20" y1="8" x2="20" y2="15.5" stroke="url(#lg)" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="20" y1="24.5" x2="20" y2="32" stroke="url(#lg)" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="9.5" y1="14.5" x2="15.6" y2="18" stroke="url(#lg)" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="24.4" y1="22" x2="30.5" y2="25.5" stroke="url(#lg)" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="9.5" y1="25.5" x2="15.6" y2="22" stroke="url(#lg)" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="24.4" y1="18" x2="30.5" y2="14.5" stroke="url(#lg)" stroke-width="1.5" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<!-- ══════════════════════════════
+  NAV
+══════════════════════════════ -->
+<nav id="nb">
+  <a href="#" class="logo">
+    <svg width="36" height="36" viewBox="0 0 40 40"><use href="#logo-sym"/></svg>
+    <span class="logo-txt">Itisva <em>AI</em></span>
+  </a>
+  <ul class="nav-lnks">
+    <li><a href="#solutions">Solutions</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#ai-demo">AI Assistant</a></li>
+    <li><a href="#trust">Reviews</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-r">
+    <a href="#contact" class="btn btn-g">Book Demo</a>
+    <a href="#contact" class="btn btn-p">Get Started →</a>
+    <button class="ntog" id="ntog" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="mob-nav" id="mobnav">
+  <a href="#solutions" onclick="cMob()">Solutions</a>
+  <a href="#how" onclick="cMob()">How It Works</a>
+  <a href="#ai-demo" onclick="cMob()">AI Assistant</a>
+  <a href="#trust" onclick="cMob()">Reviews</a>
+  <a href="#contact" onclick="cMob()">Contact</a>
+</div>
+
+<!-- ══════════════════════════════
+  HERO
+══════════════════════════════ -->
+<section id="hero">
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+  <div style="position:relative;z-index:1;width:100%;max-width:840px;margin:0 auto">
+    <div class="hbadge"><span class="bdot"></span> AI-Powered Education Automation</div>
+    <h1>Smarter Schools Start<br>with <span class="gt">Intelligent Automation</span></h1>
+    <p class="hsub">Itisva AI transforms how schools and institutions operate — automating attendance, exams, fees, scheduling, and parent communication so educators can focus on teaching.</p>
+    <div class="hbtns">
+      <a href="#contact" class="btn btn-p btn-lg">Book a Free Demo →</a>
+      <a href="#solutions" class="btn btn-g btn-lg">See Solutions</a>
+    </div>
+
+    <div class="hchat">
+      <div class="hct">
+        <div class="hcd">
+          <s style="background:#ff5f57"></s>
+          <s style="background:#febc2e"></s>
+          <s style="background:#28c840"></s>
+        </div>
+        <span class="hct-lbl">Itisva AI — Live Preview</span>
+      </div>
+      <div class="hcb" id="hcb">
+        <div class="hm ai" id="h1">
+          <div class="hav">AI</div>
+          <div class="hbb">Hello! I'm Itisva. How can I help automate your school today?</div>
+        </div>
+        <div class="hm us" id="h2">
+          <div class="hav">👤</div>
+          <div class="hbb">Generate this week's attendance report for Grade 10.</div>
+        </div>
+        <div class="hm ai" id="h3">
+          <div class="hav">AI</div>
+          <div class="hbb"><div class="typ"><s></s><s></s><s></s></div></div>
+        </div>
+        <div class="hm ai" id="h4" style="display:none">
+          <div class="hav">AI</div>
+          <div class="hbb">📊 Grade 10 Attendance — Week of Mar 10:<br><strong style="color:var(--cyan)">94.2% avg</strong> · 3 students flagged. Report emailed to principal. Notify parents?</div>
+        </div>
+        <div class="hm us" id="h5" style="display:none">
+          <div class="hav">👤</div>
+          <div class="hbb">Yes, and schedule parent-teacher meetings for those 3.</div>
+        </div>
+        <div class="hm ai" id="h6" style="display:none">
+          <div class="hav">AI</div>
+          <div class="hbb">✅ Done! Notifications sent. Meetings booked <strong style="color:var(--cyan)">Mon–Wed, 4–5 PM</strong>. Calendar invites sent to all parties.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+  STATS
+══════════════════════════════ -->
+<section id="stats">
+  <div class="srow">
+    <div class="stat fu"><div class="sn" data-c="80" data-s="%">0%</div><div class="sl">Reduction in admin workload</div></div>
+    <div class="stat fu d1"><div class="sn" data-c="500" data-s="+">0</div><div class="sl">Institutions powered</div></div>
+    <div class="stat fu d2"><div class="sn" data-c="3" data-s="x">0</div><div class="sl">Faster report generation</div></div>
+    <div class="stat fu d3"><div class="sn" data-c="99" data-s="%">0%</div><div class="sl">Platform uptime SLA</div></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+  SOLUTIONS
+══════════════════════════════ -->
+<section id="solutions">
+  <div class="wrap">
+    <div class="shd">
+      <div>
+        <div class="stag fu">What We Automate</div>
+        <h2 class="fu d1">Every process.<br>Intelligently handled.</h2>
+      </div>
+      <p class="sub fu d2" style="text-align:right;max-width:340px">
+        From daily admin to complex academic workflows — Itisva AI handles it end-to-end, saving hundreds of hours every month.
+      </p>
+    </div>
+    <div class="sgrid">
+      <div class="sc2 fu">
+        <div class="sico" style="background:rgba(0,210,255,.1)">📋</div>
+        <h3>Attendance Management</h3>
+        <p>Real-time tracking, parent notifications, pattern analysis, and compliance reports — fully automated, zero manual effort.</p>
+        <span class="tg" style="background:rgba(0,210,255,.1);color:var(--cyan)">Core</span>
+      </div>
+      <div class="sc2 fu d1">
+        <div class="sico" style="background:rgba(240,192,96,.1)">📝</div>
+        <h3>Exam & Grading Automation</h3>
+        <p>Auto-generate question papers, grade objective assessments instantly, and publish results in one click.</p>
+        <span class="tg" style="background:rgba(240,192,96,.1);color:var(--gold)">Popular</span>
+      </div>
+      <div class="sc2 fu d2">
+        <div class="sico" style="background:rgba(74,222,128,.1)">📅</div>
+        <h3>Smart Scheduling</h3>
+        <p>AI-driven timetables, teacher allocation, room booking, and conflict resolution — done in seconds.</p>
+        <span class="tg" style="background:rgba(74,222,128,.1);color:var(--grn)">AI Powered</span>
+      </div>
+      <div class="sc2 fu d1">
+        <div class="sico" style="background:rgba(167,139,250,.1)">💬</div>
+        <h3>Parent Communication</h3>
+        <p>Multilingual automated alerts, progress updates, fee reminders sent directly to parent devices.</p>
+        <span class="tg" style="background:rgba(167,139,250,.1);color:var(--pur)">Multilingual</span>
+      </div>
+      <div class="sc2 fu d2">
+        <div class="sico" style="background:rgba(251,113,133,.1)">💰</div>
+        <h3>Fee & Finance</h3>
+        <p>End-to-end fee collection, instant receipts, overdue tracking, and financial reporting — zero manual data entry.</p>
+        <span class="tg" style="background:rgba(251,113,133,.1);color:var(--red)">Finance</span>
+      </div>
+      <div class="sc2 fu d3">
+        <div class="sico" style="background:rgba(251,191,36,.1)">📊</div>
+        <h3>Analytics & Insights</h3>
+        <p>Live dashboards with performance trends, institutional health metrics, and predictive risk alerts.</p>
+        <span class="tg" style="background:rgba(251,191,36,.1);color:#fbbf24">Insights</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+  HOW IT WORKS
+══════════════════════════════ -->
+<section id="how">
+  <div class="wrap">
+    <div style="text-align:center;margin-bottom:4px">
+      <div class="stag fu">Process</div>
+      <h2 class="fu d1">Live in days, not months.</h2>
+      <p class="sub fu d2" style="margin:0 auto;text-align:center;max-width:460px">Streamlined onboarding built for schools, with dedicated support at every step.</p>
+    </div>
+    <div class="steps">
+      <div class="stp fu">
+        <div class="stic">🏫<span class="snum">1</span></div>
+        <h3>Connect Your Institution</h3>
+        <p>Import students, staff, and departments securely via our guided wizard in under an hour.</p>
+      </div>
+      <div class="stp fu d1">
+        <div class="stic">⚙️<span class="snum">2</span></div>
+        <h3>Configure Workflows</h3>
+        <p>Select and customize automation rules using our intuitive no-code dashboard — no IT needed.</p>
+      </div>
+      <div class="stp fu d2">
+        <div class="stic">🤖<span class="snum">3</span></div>
+        <h3>AI Takes Over</h3>
+        <p>Itisva AI begins automating tasks immediately, learning your institution's unique patterns over time.</p>
+      </div>
+      <div class="stp fu d3">
+        <div class="stic">📈<span class="snum">4</span></div>
+        <h3>Monitor & Scale</h3>
+        <p>Track outcomes on your live dashboard and expand to more departments with a single click.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+  AI DEMO
+══════════════════════════════ -->
+<section id="ai-demo">
+  <div class="wrap">
+    <div class="dlayout">
+      <div>
+        <div class="stag fl">AI Assistant</div>
+        <h2 class="fl d1">Your school's AI,<br>always on duty.</h2>
+        <p class="sub fl d2">Ask anything in natural language — Hindi, English, or regional languages. Itisva executes instantly and keeps every stakeholder informed.</p>
+        <div class="flist">
+          <div class="feat fl d2">
+            <div class="fic" style="background:rgba(0,210,255,.1)">🧠</div>
+            <div><h4>Natural Language Commands</h4><p>No training needed. Type or speak — it understands context and intent perfectly.</p></div>
+          </div>
+          <div class="feat fl d3">
+            <div class="fic" style="background:rgba(240,192,96,.1)">⚡</div>
+            <div><h4>Instant Execution</h4><p>Reports, scheduling, notifications — tasks that took hours complete in seconds.</p></div>
+          </div>
+          <div class="feat fl d4">
+            <div class="fic" style="background:rgba(74,222,128,.1)">🔒</div>
+            <div><h4>Role-Based Access</h4><p>Principals, teachers, and admin each see and control only what's relevant to them.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="apanel fr d2">
+        <div class="aph">
+          <div class="aav">AI</div>
+          <div>
+            <div class="apn">Itisva Assistant</div>
+          </div>
+          <span class="apst">● Online</span>
+        </div>
+        <div class="apb" id="apb">
+          <div class="lm2 aim">
+            <div class="aav" style="flex-shrink:0">AI</div>
+            <div class="bb">Hi! Ask me anything about your school — attendance, reports, scheduling, fees…</div>
+          </div>
+        </div>
+        <div class="apin">
+          <input type="text" id="api" placeholder="e.g. Who was absent today in Class 8?"/>
+          <button class="sbtn" id="aps">
+            <svg viewBox="0 0 24 24"><path d="M2 21L23 12 2 3v7l15 2-15 2z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+  TESTIMONIALS
+══════════════════════════════ -->
+<section id="trust">
+  <div class="wrap">
+    <div style="text-align:center;margin-bottom:4px">
+      <div class="stag fu">Testimonials</div>
+      <h2 class="fu d1">Trusted by educators across India.</h2>
+    </div>
+    <div class="tgrid">
+      <div class="tc fu">
+        <div class="stars">★★★★★</div>
+        <p class="tq">"Itisva AI transformed our admin workload overnight. What used to take our staff all day now happens automatically before 9 AM."</p>
+        <div class="tau">
+          <div class="tav" style="background:linear-gradient(135deg,#00d2ff,#0060ff)">R</div>
+          <div><div class="tn">Rakesh Sharma</div><div class="tr">Principal, Delhi Public School, Noida</div></div>
+        </div>
+      </div>
+      <div class="tc fu d2">
+        <div class="stars">★★★★★</div>
+        <p class="tq">"Fee automation alone saved us 40+ hours a month. Parents love instant receipts. Our collection rate improved by 22% in the first quarter."</p>
+        <div class="tau">
+          <div class="tav" style="background:linear-gradient(135deg,#f0c060,#f97316)">P</div>
+          <div><div class="tn">Priya Menon</div><div class="tr">Finance Director, Kendriya Vidyalaya, Pune</div></div>
+        </div>
+      </div>
+      <div class="tc fu d4">
+        <div class="stars">★★★★★</div>
+        <p class="tq">"The AI understands Hindi commands perfectly. Non-technical staff adapted in a day. Implementation was seamless and support was world-class."</p>
+        <div class="tau">
+          <div class="tav" style="background:linear-gradient(135deg,#4ade80,#22d3ee)">A</div>
+          <div><div class="tn">Anita Desai</div><div class="tr">Administrator, Narayana Group, Bangalore</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+  CONTACT
+══════════════════════════════ -->
+<section id="contact">
+  <div class="wrap">
+    <div style="text-align:center;margin-bottom:52px">
+      <div class="stag fu">Contact Us</div>
+      <h2 class="fu d1">Book a free demo.<br>See Itisva AI live.</h2>
+      <p class="sub fu d2" style="margin:0 auto;text-align:center;max-width:460px">
+        Choose a time that works for you. We'll walk through a live demo tailored to your institution — no commitment required.
+      </p>
+    </div>
+    <div class="clayout">
+      <!-- Left info -->
+      <div>
+        <div class="ccard fl">
+          <h3>📞 What to expect</h3>
+          <div class="citem"><span class="cdot">✦</span>30-minute focused platform walkthrough</div>
+          <div class="citem"><span class="cdot">✦</span>Live demo tailored to your institution type</div>
+          <div class="citem"><span class="cdot">✦</span>Q&amp;A with our automation specialists</div>
+          <div class="citem"><span class="cdot">✦</span>Custom implementation plan shared post-call</div>
+        </div>
+        <div class="ccard fl d1">
+          <h3>Other ways to reach us</h3>
+          <a href="mailto:hello@itisva.ai" class="clink">
+            <div class="clico" style="background:rgba(0,210,255,.1)">✉️</div>
+            <div><div class="clbl">Email</div><div class="cval" style="color:var(--cyan)">hello@itisva.ai</div></div>
+          </a>
+          <a href="https://wa.me/919999999999" class="clink" target="_blank">
+            <div class="clico" style="background:rgba(74,222,128,.1)">💬</div>
+            <div><div class="clbl">WhatsApp</div><div class="cval" style="color:var(--grn)">Chat with our team</div></div>
+          </a>
+          <div class="clink" style="cursor:default">
+            <div class="clico" style="background:rgba(240,192,96,.1)">📍</div>
+            <div><div class="clbl">Headquarters</div><div class="cval">Bangalore, India</div></div>
+          </div>
+        </div>
+        <div class="tnote fl d2">🔒 Your information is never shared. We only use it to prepare your demo.</div>
+      </div>
+
+      <!-- Right: Calendly -->
+      <div class="calwrap fr d1">
+        <div class="calhead">
+          <div class="aav" style="width:36px;height:36px;font-size:.85rem">📅</div>
+          <div>
+            <div class="caltitle">Schedule a Demo Call</div>
+            <div class="calsub">30 min · Free · Instant confirmation</div>
+          </div>
+          <div class="calbadge"><span></span> Slots available</div>
+        </div>
+        <!-- ✅ OFFICIAL CALENDLY INLINE WIDGET -->
+        <div
+          class="calendly-inline-widget"
+          data-url="https://calendly.com/feeln2015?hide_gdpr_banner=1&background_color=0c1424&text_color=e8edf8&primary_color=00d2ff"
+          style="min-width:100%;height:660px;">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+  CTA STRIP
+══════════════════════════════ -->
+<section id="cta">
+  <div style="position:relative;z-index:1;max-width:580px;margin:0 auto">
+    <div class="stag fu" style="text-align:center">Let's Talk</div>
+    <h2 class="fu d1" style="text-align:center;font-size:clamp(1.7rem,3vw,2.4rem)">Still have questions?<br>We're here.</h2>
+    <p class="sub fu d2" style="margin:0 auto 30px;text-align:center">Can't find a slot? Send us a message and we'll respond within one business day.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap" class="fu d3">
+      <a href="#contact" class="btn btn-p btn-lg">Book a Demo Call</a>
+      <a href="mailto:hello@itisva.ai" class="btn btn-g btn-lg">Send an Email</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+  FOOTER
+══════════════════════════════ -->
+<footer>
+  <div class="ftg">
+    <div class="ftb">
+      <a href="#" class="logo">
+        <svg width="34" height="34" viewBox="0 0 40 40"><use href="#logo-sym"/></svg>
+        <span class="logo-txt">Itisva <em>AI</em></span>
+      </a>
+      <p>Intelligent automation for schools and educational institutions. Built with AI, designed for educators across India.</p>
+    </div>
+    <div class="ftc">
+      <h4>Solutions</h4>
+      <ul>
+        <li><a href="#solutions">Attendance</a></li>
+        <li><a href="#solutions">Exams & Grades</a></li>
+        <li><a href="#solutions">Scheduling</a></li>
+        <li><a href="#solutions">Fee Management</a></li>
+        <li><a href="#solutions">Analytics</a></li>
+      </ul>
+    </div>
+    <div class="ftc">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press</a></li>
+      </ul>
+    </div>
+    <div class="ftc">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">Documentation</a></li>
+        <li><a href="#">Help Center</a></li>
+        <li><a href="#contact">Book a Demo</a></li>
+        <li><a href="mailto:hello@itisva.ai">Contact</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="ftbt">
+    <span class="ftcp">© 2025 Itisva AI. All rights reserved. Made in India 🇮🇳</span>
+    <div class="ftsoc">
+      <a href="#" class="soc" title="LinkedIn">in</a>
+      <a href="#" class="soc" title="Twitter">𝕏</a>
+      <a href="#" class="soc" title="YouTube">▶</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════
+  FLOATING CHAT WIDGET
+══════════════════════════════ -->
+<div id="cw">
+  <div class="cpanel" id="cp">
+    <div class="cph">
+      <div class="cph-i">AI</div>
+      <div>
+        <div class="cph-n">Itisva Assistant</div>
+        <div class="cph-s">● Online — ask me anything</div>
+      </div>
+    </div>
+    <div class="cmsgs" id="cms">
+      <div class="cm ai">
+        <div class="cph-i" style="width:26px;height:26px;font-size:.6rem;flex-shrink:0">AI</div>
+        <div class="bb">👋 Hi! I'm Itisva. How can I help automate your school today?</div>
+      </div>
+    </div>
+    <div class="cft">
+      <input type="text" id="cin" placeholder="Ask about school automation…"/>
+      <button class="cfsb" id="csb">
+        <svg viewBox="0 0 24 24"><path d="M2 21L23 12 2 3v7l15 2-15 2z"/></svg>
+      </button>
+    </div>
+    <div class="cpow">Powered by Itisva AI</div>
+  </div>
+  <button class="cbub" id="cb" aria-label="Chat">
+    <svg class="chat-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+    <svg class="close-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round">
+      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+    </svg>
+    <span class="ndot" id="nd"></span>
+  </button>
+</div>
+
+<!-- ══════════════════════════════
+  SCRIPTS
+══════════════════════════════ -->
+<script>
+/* ── CANVAS PARTICLE BG ── */
+(function(){
+  const cv=document.getElementById('cvs'),c=cv.getContext('2d');
+  let W,H,P=[];
+  const resize=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};
+  addEventListener('resize',resize);resize();
+  class Dot{
+    constructor(){this.r()}
+    r(){this.x=Math.random()*W;this.y=Math.random()*H;this.vx=(Math.random()-.5)*.22;this.vy=(Math.random()-.5)*.22;this.a=Math.random()*.38+.08;this.s=Math.random()*1.3+.3}
+    t(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>W||this.y<0||this.y>H)this.r()}
+    d(){c.beginPath();c.arc(this.x,this.y,this.s,0,Math.PI*2);c.fillStyle=`rgba(0,210,255,${this.a})`;c.fill()}
+  }
+  for(let i=0;i<120;i++)P.push(new Dot());
+  function frame(){
+    c.clearRect(0,0,W,H);
+    for(let i=0;i<P.length;i++){
+      P[i].t();P[i].d();
+      for(let j=i+1;j<P.length;j++){
+        const dx=P[i].x-P[j].x,dy=P[i].y-P[j].y,dd=Math.hypot(dx,dy);
+        if(dd<105){c.strokeStyle=`rgba(0,210,255,${.055*(1-dd/105)})`;c.lineWidth=.45;c.beginPath();c.moveTo(P[i].x,P[i].y);c.lineTo(P[j].x,P[j].y);c.stroke()}
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+/* ── NAV SCROLL ── */
+window.addEventListener('scroll',()=>document.getElementById('nb').classList.toggle('sc',scrollY>55));
+
+/* ── MOBILE NAV ── */
+let mob=false;
+document.getElementById('ntog').addEventListener('click',()=>{
+  mob=!mob;document.getElementById('mobnav').classList.toggle('op',mob);
+});
+function cMob(){mob=false;document.getElementById('mobnav').classList.remove('op')}
+
+/* ── HERO CHAT SEQUENCE ── */
+function shm(id,delay){
+  setTimeout(()=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.style.display='flex';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('sh')));
+  },delay);
+}
+setTimeout(()=>{
+  document.getElementById('h1').classList.add('sh');
+  shm('h2',950);
+  setTimeout(()=>{
+    document.getElementById('h3').classList.add('sh');
+    setTimeout(()=>{
+      document.getElementById('h3').style.display='none';
+      shm('h4',80);shm('h5',1750);
+      setTimeout(()=>shm('h6',300),4300);
+    },1900);
+  },1750);
+},550);
+
+/* ── SCROLL REVEAL ── */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')});
+},{threshold:.11});
+document.querySelectorAll('.fu,.fl,.fr,.fsc').forEach(el=>obs.observe(el));
+
+/* ── COUNTER ANIMATION ── */
+function doCount(){
+  document.querySelectorAll('.sn').forEach(el=>{
+    const t=+el.dataset.c,s=el.dataset.s||'';
+    let st=null;
+    (function frame(ts){
+      if(!st)st=ts;
+      const p=Math.min((ts-st)/1500,1),e=1-Math.pow(1-p,3);
+      el.textContent=Math.floor(e*t)+s;
+      if(p<1)requestAnimationFrame(frame);
+    })(0);
+    // restart properly
+    requestAnimationFrame(ts=>{
+      st=ts;
+      (function frame(ts){
+        if(!st)st=ts;
+        const p=Math.min((ts-st)/1500,1),e=1-Math.pow(1-p,3);
+        el.textContent=Math.floor(e*t)+s;
+        if(p<1)requestAnimationFrame(frame);
+      })(ts);
+    });
+  });
+}
+const cobs=new IntersectionObserver(e=>{if(e[0].isIntersecting){doCount();cobs.disconnect()}},{threshold:.5});
+cobs.observe(document.getElementById('stats'));
+
+/* ── CLAUDE API HELPER ── */
+const SYS=`You are Itisva AI — an intelligent assistant for schools and educational institutions in India. You help automate attendance, exams, scheduling, fees, parent communication, and analytics. Be concise (2-3 sentences), professional, and helpful. Provide realistic sample data when relevant. Do not mention you are built on Claude.`;
+const hist={ap:[],cp:[]};
+async function ask(key,txt,onOk,onErr){
+  hist[key].push({role:'user',content:txt});
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:SYS,messages:hist[key]})
+    });
+    const d=await r.json();
+    const rep=d.content?.[0]?.text||"I can help with that! Please book a call for a full walkthrough.";
+    hist[key].push({role:'assistant',content:rep});
+    onOk(rep);
+  }catch(e){onErr&&onErr()}
+}
+
+/* ── ASSISTANT PANEL (demo section) ── */
+const apb=document.getElementById('apb');
+function addAP(html,t){
+  const d=document.createElement('div');
+  d.className='lm2 '+(t==='ai'?'aim':'usm');
+  d.innerHTML=t==='ai'
+    ?`<div class="aav" style="flex-shrink:0">AI</div><div class="bb">${html}</div>`
+    :`<div class="bb">${html}</div>`;
+  apb.appendChild(d);apb.scrollTop=apb.scrollHeight;return d;
+}
+async function sendAP(){
+  const v=document.getElementById('api').value.trim();if(!v)return;
+  document.getElementById('api').value='';
+  addAP(v,'u');
+  const ty=addAP('<div class="typ"><s></s><s></s><s></s></div>','ai');
+  await ask('ap',v,rep=>{ty.remove();addAP(rep,'ai')},()=>{ty.remove();addAP('For a full demo, book a call with our team!','ai')});
+}
+document.getElementById('aps').addEventListener('click',sendAP);
+document.getElementById('api').addEventListener('keypress',e=>{if(e.key==='Enter')sendAP()});
+
+/* ── FLOATING CHAT WIDGET ── */
+const cb=document.getElementById('cb'),cp=document.getElementById('cp');
+const cms=document.getElementById('cms'),cin=document.getElementById('cin');
+let copen=false;
+cb.addEventListener('click',()=>{
+  copen=!copen;cp.classList.toggle('op',copen);cb.classList.toggle('op',copen);
+  document.getElementById('nd').style.display='none';
+  if(copen)setTimeout(()=>cin.focus(),400);
+});
+function addCM(html,t){
+  const d=document.createElement('div');
+  d.className='cm '+(t==='ai'?'ai':'usr');
+  d.innerHTML=t==='ai'
+    ?`<div class="cph-i" style="width:26px;height:26px;font-size:.6rem;flex-shrink:0">AI</div><div class="bb">${html}</div>`
+    :`<div class="bb">${html}</div>`;
+  cms.appendChild(d);cms.scrollTop=cms.scrollHeight;return d;
+}
+async function sendCW(){
+  const v=cin.value.trim();if(!v)return;cin.value='';
+  addCM(v,'u');
+  const ty=addCM('<div class="typ"><s></s><s></s><s></s></div>','ai');
+  await ask('cp',v,rep=>{ty.remove();addCM(rep,'ai')},()=>{ty.remove();addCM('Book a call with our team for a full demo!','ai')});
+}
+document.getElementById('csb').addEventListener('click',sendCW);
+cin.addEventListener('keypress',e=>{if(e.key==='Enter')sendCW()});
+
+/* Pulse notification after 9s */
+setTimeout(()=>{if(!copen)document.getElementById('nd').style.display='block'},9000);
+
+/* ── CALENDLY: init after widget script loads ── */
+function initCalendly(){
+  if(window.Calendly){
+    Calendly.initInlineWidgets();
+  }else{
+    setTimeout(initCalendly,500);
+  }
+}
+if(document.readyState==='complete'){initCalendly()}
+else{window.addEventListener('load',initCalendly)}
+</script>
+</body>
+</html>
